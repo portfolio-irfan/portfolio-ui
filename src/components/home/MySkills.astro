@@ -1,0 +1,29 @@
+---
+import SkillCard from "./SkillCard.astro";
+const logoItem = [
+    {name: 'Javascript', logob:'i-js-b.png', logow:'i-js-w.png' },
+  { name: "Vue", logob: "vue-b.svg", logow: "vue-w.svg" },
+  { name: "React", logob: "react.svg", logow: "react-w.svg" },
+  { name: "Node.JS", logob: "node-b.svg", logow: "node-w.svg" },
+  { name: "AWS", logob: "aws-b.svg", logow: "aws-w.svg" },
+  {name: 'Flutter', logob:'flutter-b.svg', logow:'flutter-w.svg' },
+  {name: 'GO', logob:'go-b.svg', logow:'go-w.svg' },
+  {name: 'Python', logob:'python-b.svg', logow:'python-w.svg' },
+];
+---
+
+<div class="h-[calc(100vh-48px)] flex flex-col">
+  <span class="text-center text-4xl mt-6 sm:mt-20"
+    ><span>My</span> <span class="font-bold">Skills</span></span
+  >
+  <div
+    class="grid grid-cols-4 sm:grid-cols-5 grid-flow-row sm:gap-12 gap-2 mt-5 sm:mt-10 sm:mx-36 mx-3"
+  >
+    <!-- <SkillCard name="Vue" logob={'vue-b.svg'} logow={'vue-w.svg'}/> -->
+    {
+      logoItem.map((item) => (
+        <SkillCard name={item.name} logob={item.logob} logow={item.logow} />
+      ))
+    }
+  </div>
+</div>

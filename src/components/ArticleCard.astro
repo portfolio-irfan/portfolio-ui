@@ -1,0 +1,28 @@
+---
+let {img, date, title, slug} = Astro.props
+---
+
+<a class="flex flex-col border-2 border-slate-950 hover:bg-black hover:text-white transition-all duration-500" href={`articles/${slug}`}>
+  <div class="relative">
+    <img
+      class=" w-full"
+      src={img ? img : 'sample-notable2.jpg'}
+      alt=""
+      style="width: -webkit-fill-available; height:250px"
+    />
+    <div class="absolute left-0 bottom-0 bg-black bg-opacity-50 p-1 text-sm">
+      <span class="text-white text-sm">Code</span>
+    </div>
+  </div>
+  <div class="relative sm:p-3 p-1">
+    <div class="mt-1 flex flex-col gap-1">
+      <span class=" sm:text-lg text-sm">{title}</span>
+      <span class=" sm:text-sm text-xs">{date}</span>
+      <!-- <span class=" sm:text-sm text-xs line-clamp-6"
+        >Lorem ipsum dolor sit amet consectetur adipisicing elit. Velit,
+        eveniet, vero facilis eos beatae unde nihil laboriosam odit voluptatum
+        similique dignissimos quia labore voluptas. Incidunt, vel?</span
+      > -->
+    </div>
+  </div>
+</a>

@@ -1,0 +1,63 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../layouts/Header.astro";
+---
+
+<Layout title="Contact">
+  <Header />
+  <div class="h-[calc(100vh-48px)] flex justify-center items-center">
+    <div
+      class=" flex flex-col-reverse sm:flex-row sm:mx-32 mx-4 sm:gap-10 gap-3"
+    >
+      <form action="" class="flex flex-col sm:w-1/2 w-full justify-center gap-4">
+        <input
+          class="bg-transparent rounded-md border-2 border-black text-black placeholder-slate-950"
+          type="text"
+          name="name"
+          placeholder="Your Name"
+          id=""
+        />
+        <input
+          class="bg-transparent rounded-md border-2 border-black text-black placeholder-slate-950"
+          type="email"
+          name="email"
+          placeholder="Your Email"
+          id=""
+        />
+        <input
+          class="bg-transparent rounded-md border-2 border-black text-black placeholder-slate-950"
+          type="text"
+          name="web"
+          placeholder="Your Website (if exist)"
+          id=""
+        />
+        <textarea
+          rows="4"
+          class="bg-transparent p-1 rounded-md border-2 border-black text-black placeholder-slate-700"
+          name="desc"
+          placeholder="How can I help you?"></textarea>
+        <div>
+          <button
+            type="submit"
+            class="border-2 rounded-md p-2 border-black bg-black text-white hover:bg-white hover:text-black transition-all duration-300"
+            >Submit</button>
+        </div>
+      </form>
+
+      <div class="sm:w-1/2 flex flex-col gap-5">
+        <span class="text-4xl sm:mt-7">
+          <span>Lets</span>
+          <span class="font-bold">Talk</span>
+          <span>For</span>
+          <span>Something Special</span></span
+        >
+        <span class="sm:text-base text-sm">
+          I seek to push the limits of creativity to create high-engaging,
+          user-friendly, and memorable interactive experiences.
+        </span>
+        <span class="text-2xl"> arifirfan06@gmail.com </span>
+        <span class="text-2xl"> 6282220935676 </span>
+      </div>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,34 @@
+---
+import ExpCard from "./ExpCard.astro";
+const workExp = [
+  {
+    company: "Volantis | YGGJP",
+    img: "vol-logo.jpeg",
+    desc: "Volantis is a leading IT consulting firm known for utilizing latest technology to develop app products. Volantis excels in delivering high-quality IT solutions tailored to client needs.",
+    duration: "Apr 2024 - Dec 2024",
+  },
+  {
+    company: "Royal D'Paragon Land",
+    img: "rdl.png",
+    desc: "At Royal D'paragon Land (RDL), Indonesia's largest boarding house and guesthouse network, I maintained and developed multiple project applications. My role encompassed resolving bugs, innovating new features, and overseeing the Continuous Integration/Continuous Deployment (CI/CD) processes. By blending technical expertise with a strategic mindset, I contributed to the seamless functionality and progressive evolution of RDL technology infrastructure",
+    duration: "Apr 2023 - Apr 2024",
+  },
+  {
+    company: "Tribintang Emas Mulia",
+    img: "tem.png",
+    desc: "At TEM (Tribintang Emas Mulia), a leading IT consulting firm with a strong presence in Central Java and East Java, I contribute as a Front-End Software Engineer, playing a key role in designing and developing user-centric web applications for a diverse range of clients.",
+    duration: "Apr 2020 - Apr 2023",
+  },
+];
+---
+
+<div class="flex flex-col bg-black p-10">
+  <span class="text-white text-4xl text-center mt-8"
+    ><span class="font-light">My</span>
+    <span class="font-bold">Experiences</span></span
+  >
+  <div class=" lg:mx-36 mx-2 mt-8 flex flex-col sm:gap-10 gap-2">
+    {workExp.map(item => <ExpCard company={item.company} img={item.img} desc={item.desc} duration={item.duration}/>)}
+    <!-- <ExpCard /> -->
+  </div>
+</div>

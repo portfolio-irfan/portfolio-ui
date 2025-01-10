@@ -1,0 +1,16 @@
+---
+let {company, img, desc, duration} = Astro.props
+---
+
+<div class="text-white border-2 sm:p-7 p-2 hover:bg-white hover:text-black ease-in-out duration-500">
+  <div class="flex flex-row justify-between sm:mb-3 mb-1">
+    <div class="flex flex-row gap-2">
+      <img class=" w-[40px]" src={img} alt=""/>
+      <span class="text-sm sm:text-lg">{company}</span>
+    </div>
+    <span>{duration}</span>
+  </div>
+  <span class="text-sm sm:text-lg"
+    >{desc}</span
+  >
+</div>

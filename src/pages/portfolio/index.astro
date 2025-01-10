@@ -1,0 +1,40 @@
+---
+import Header from "../../layouts/Header.astro";
+import PortfolioCard from "../../components/portfolio/PortfolioCard.astro";
+import Layout from "../../layouts/Layout.astro";
+import Footer from "../../layouts/Footer.astro";
+
+const portfolio = [
+  { img: "rdl-p.png", tag: "Mobile App", title: "MY RDL Mobile ERP" },
+  { img: "dparagon.jpg", tag: "Fullstack Web", title: "D'Paragon" },
+  { img: "yggjp.jpg", tag: "Web App", title: "YGGJP Gaming Platform" },
+  { img: "spacebird.png", tag: "Web App", title: "Spacebird Tech Edu Website" },
+  {
+    img: "reminisce.png",
+    tag: "Mobile App",
+    title: "Reminisce note taking app",
+  },
+];
+---
+
+<Layout title="Portfolio">
+  <Header />
+  <div class="flex justify-center items-center mt-10 flex-col gap-3">
+    <span class="text-4xl text-center">Portfolio</span>
+    <span class="sm:mx-20 text-center"
+      >This is portfolio / works I've made for several years. I mainly doing
+      front end works such as mobile app development and web app with vaious
+      frameworks
+    </span>
+  </div>
+  <div
+    class="grid grid-cols-2 md:grid-cols-4 sm:gap-5 gap-2 mt-5 sm:mt-10 sm:mx-20 mx-3"
+  >
+    {
+      portfolio.map((item) => (
+        <PortfolioCard img={item.img} tag={item.tag} title={item.title} />
+      ))
+    }
+  </div>
+  <Footer/>
+</Layout>

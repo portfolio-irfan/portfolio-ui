@@ -1,0 +1,62 @@
+---
+import SocialBtn from "../SocialBtn.astro";
+---
+
+<div
+  class="h-[calc(100vh-48px)] flex flex-col sm:flex-row bg-[#ebebeb] sm:pl-28"
+>
+  <div class="sm:w-1/2 flex flex-col gap-3 sm:mt-0 mt-10">
+    <div class="flex flex-row sm:flex-col justify-center h-full mx-3">
+      <img class="absolute sm:ml-10" src="enso-w.png" width="300px" alt="" />
+      <div class="z-10 flex flex-col justify-center">
+        <span class="sm:text-3xl text-xl">
+          <span>Hello I'm</span>
+          <span class="font-bold">Irfan Arif Widiatmoko.</span>
+        </span>
+        <span class="sm:text-3xl text-xl mt-2">
+          <span class="font-bold">Software</span>
+          <span>Engineer</span>
+        </span>
+        <span class="sm:text-3xl text-xl mt-2">
+          <span >Based</span>
+          <span class="font-bold">In</span>
+          <span>Indonesia</span>
+        </span>
+        <span class="text-black mt-3 text-base sm:text-lg">
+          I'm results-driven, creative, and communicative software engineer with a
+          English Language Skill. Proficient in various aspects of software
+          engineering and English language. Seeking opportunities to leverage
+          skills and contribute to the success of a tech industry.
+        </span>
+      </div>
+    </div>
+    <div class="flex flex-row gap-5 mb-10 mx-3 sm:mx-0 z-40">
+      <SocialBtn imgW="i-github-w.svg" imgB="i-github-b.svg" url="https://github.com/arifirfan06"/>
+      <SocialBtn imgW="i-linkedin-w.svg" imgB="i-linkedin-b.svg" url="https://www.linkedin.com/in/arifirfan06/" />
+      <SocialBtn imgW="i-x-w.svg" imgB="i-x-b.svg" url="https://x.com/arifirfan06"/>
+    </div>
+  </div>
+  <div
+    class="h-full sm:w-1/2 border-b-8 border-slate-950 relative flex justify-center items-center pl-20"
+  >
+    <div class="my-profile text-center bottom-0 absolute bg-opacity-50 w-4/6">
+      <!-- <div class="bg-black h-[700px] w-[480px]"></div> -->
+      <img class="" src="main-profile.png" width="660px" alt="" />
+    </div>
+  </div>
+</div>
+
+<style>
+  .my-profile {
+    background-color: #ebebeb;
+
+    background-size: 12px 12px;
+    background-image: repeating-linear-gradient(
+      45deg,
+      #000000 0,
+      #9fa4fb 1.2000000000000002px,
+      #ebebeb 0,
+      #ebebeb 50%
+    );
+  }
+</style>

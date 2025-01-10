@@ -1,0 +1,24 @@
+---
+let {imgW, imgB, url} = Astro.props
+---
+
+<a
+  href={url}
+  id="card"
+  class="border-2 border-black rounded-lg hover:text-white sm:p-4 p-1 transition ease-in-out duration-300 sm:h-20 sm:w-20 h-12 w-12 flex flex-col justify-center items-center"
+>
+  <img id="card-img-on" class="w-full" src={imgW}  alt="" />
+  <img id="card-img-off" class="w-full" src={imgB}  alt="" />
+</a>
+
+<style>
+  #card-img-off,
+  #card:hover #card-img-on {
+    display: none;
+    width: "50px";
+  }
+  #card-img-on,
+  #card:hover #card-img-off {
+    display: block;
+  }
+</style>

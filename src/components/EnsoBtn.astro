@@ -1,0 +1,21 @@
+---
+let {route, name} = Astro.props
+---
+    <div>
+    <a href={`/${route}`} class="relative transition-all duration-300" id="service"
+  ><img
+    src="enso-w.png"
+    class="absolute left-1/3 hidden"
+    width="28px"
+    alt=""
+    id="sub-menu-img"
+  /><span class="relative">{name}</span></a>
+
+    </div>
+
+
+<style>
+    #service:hover #sub-menu-img {
+      display: block;
+    }
+  </style>

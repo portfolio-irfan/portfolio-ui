@@ -1,0 +1,91 @@
+---
+import Carousel from "../Carousel.astro";
+// const slideData = ['gaming.avif', 'coffee-thing.webp', 'cycle-vil.jpg']
+const slideData = [
+  {
+    id: 1,
+    data: "gaming.avif",
+  },
+  {
+    id: 2,
+    data: "coffee-thing-a.webp",
+  },
+  {
+    id: 3,
+    data: "cycle-vil.jpg",
+  },
+];
+---
+
+<div class="mb-5 md:mb-20 py-20">
+  <div
+    class="md:mt-20 mt-5 flex flex-col md:flex-row sm:mx-32 mx-4 md:gap-10 gap-3"
+  >
+  <div class="border-black rounded-lg border-4 w-full sm:w-1/2 relative h-full md:h-[500px]">
+    <img id="dynamicImage" class="sm:h-full h-72 w-full sm:w-full object-cover" src="" alt="" />
+    
+    <!-- Add navigation buttons for manual control -->
+    <button id="prevBtn" class="hidden absolute left-0 top-1/2 transform -translate-y-1/2 bg-black text-white p-2 rounded-full">
+      &lt;
+    </button>
+    <button id="nextBtn" class="hidden absolute right-0 top-1/2 transform -translate-y-1/2 bg-black text-white p-2 rounded-full">
+      &gt;
+    </button>
+  </div>
+    <!-- <div class="w-1/2">
+      Lorem ipsum dolor, sit amet consectetur adipisicing elit. Nobis ad,
+      reiciendis ex distinctio quibusdam perspiciatis nulla dolorum earum,
+      laboriosam placeat, mollitia similique!
+    </div> -->
+    <div class="sm:w-1/2 flex flex-col">
+      <span class="text-4xl sm:mt-7">
+        <span>About</span> <span class="font-bold">Me</span></span
+      >
+      <span class="mt-2 sm:mt-5 sm:text-base text-sm">
+        I love coffee, gaming, coding, and cycling. I enjoy coffee to relax from
+        hard work, I play game with good spirit, focus and aim to be winner, I
+        do coding as hobby and job and I do cycling as exercise
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Slide data
+  const slideData = [
+    { id: 0, data: "coffee-thing-a.png" },
+    { id: 1, data: "gaming.jpg" },
+    { id: 2, data: "cycling.jpg" },
+  ];
+  
+  // Variables to keep track of current slide
+  let currentSlide = 0;
+  const imageElement: any = document.getElementById("dynamicImage");
+  
+  // Function to update the image source
+  function updateImage() {
+    imageElement.src = slideData[currentSlide].data;
+  }
+  
+  // Function to go to the next image
+  function nextSlide() {
+    currentSlide = (currentSlide + 1) % slideData.length; // Loop to the beginning
+    updateImage();
+  }
+  
+  // Function to go to the previous image
+  function prevSlide() {
+    currentSlide = (currentSlide - 1 + slideData.length) % slideData.length; // Loop to the end
+    updateImage();
+  }
+  
+  // Initially load the first image
+  updateImage();
+  
+  // Event listeners for navigation buttons
+  document.getElementById("nextBtn").addEventListener("click", nextSlide);
+  document.getElementById("prevBtn").addEventListener("click", prevSlide);
+  
+  // Optional: Auto-rotate images every 3 seconds
+  setInterval(nextSlide, 3000);
+  </script>
