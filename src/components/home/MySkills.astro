@@ -1,15 +1,19 @@
 ---
 import SkillCard from "./SkillCard.astro";
-const logoItem = [
-    {name: 'Javascript', logob:'i-js-b.png', logow:'i-js-w.png' },
-  { name: "Vue", logob: "vue-b.svg", logow: "vue-w.svg" },
-  { name: "React", logob: "react.svg", logow: "react-w.svg" },
-  { name: "Node.JS", logob: "node-b.svg", logow: "node-w.svg" },
-  { name: "AWS", logob: "aws-b.svg", logow: "aws-w.svg" },
-  {name: 'Flutter', logob:'flutter-b.svg', logow:'flutter-w.svg' },
-  {name: 'GO', logob:'go-b.svg', logow:'go-w.svg' },
-  {name: 'Python', logob:'python-b.svg', logow:'python-w.svg' },
-];
+let logoItem;
+
+// Fetch articles from the Firebase database
+try {
+  const response = await fetch("https://admin.zensengi.com/api/skills?populate=*");
+  if (!response.ok) {
+    throw new Error("Network response was not ok");
+  }
+  let logos = await response.json();
+  logoItem = logos.data
+  // console.log("HERE ",logoItem)
+} catch (error) {
+  console.error("Failed to fetch articles:", error);
+}
 ---
 
 <div class="h-[calc(100vh-48px)] flex flex-col">
@@ -21,9 +25,20 @@ const logoItem = [
   >
     <!-- <SkillCard name="Vue" logob={'vue-b.svg'} logow={'vue-w.svg'}/> -->
     {
-      logoItem.map((item) => (
-        <SkillCard name={item.name} logob={item.logob} logow={item.logow} />
+      logoItem?.map((item) => (
+        <SkillCard name={item?.attributes?.title} logob={item?.attributes.black_image.data.attributes.url} logow={item?.attributes.white_image.data.attributes.url} />
       ))
     }
+    <!-- <SkillCard name={logoItem[0].attributes.title} logob={logoItem[0].attributes.black_image.data.attributes.formats.thumbnail.url} logow={logoItem[0].attributes.white_image.data.attributes.formats.thumbnail.url} /> -->
+    <!-- <SkillCard name={logoItem[1].attributes.title} logob={logoItem[1].attributes.black_image.data.attributes.url} logow={logoItem[1].attributes.white_image.data.attributes.url} />
+    <SkillCard name={logoItem[2].attributes.title} logob={logoItem[2].attributes.black_image.data.attributes.url} logow={logoItem[2].attributes.white_image.data.attributes.url} />
+    <SkillCard name={logoItem[3].attributes.title} logob={logoItem[3].attributes.black_image.data.attributes.url} logow={logoItem[3].attributes.white_image.data.attributes.url} />
+    <SkillCard name={logoItem[4] ? logoItem[4].attributes.title : ""} logob={logoItem[4] ? logoItem[4].attributes.black_image.data.attributes.url : ""} logow={logoItem[4] ? logoItem[4].attributes.white_image.data.attributes.url : ""} /> -->
+    <!-- <SkillCard name={logoItem[4] ? logoItem[4].attributes.title : ""} logob={logoItem[4] ? logoItem[4].attributes.black_image.data.attributes.url : ""} logow={logoItem[4] ? logoItem[4].attributes.white_image.data.attributes.url : ""} />
+    <SkillCard name={logoItem[4] ? logoItem[4].attributes.title : ""} logob={logoItem[4] ? logoItem[4].attributes.black_image.data.attributes.url : ""} logow={logoItem[4] ? logoItem[4].attributes.white_image.data.attributes.url : ""} />
+    <SkillCard name={logoItem[4] ? logoItem[4].attributes.title : ""} logob={logoItem[4] ? logoItem[4].attributes.black_image.data.attributes.url : ""} logow={logoItem[4] ? logoItem[4].attributes.white_image.data.attributes.url : ""} />
+    <SkillCard name={logoItem[4] ? logoItem[4].attributes.title : ""} logob={logoItem[4] ? logoItem[4].attributes.black_image.data.attributes.url : ""} logow={logoItem[4] ? logoItem[4].attributes.white_image.data.attributes.url : ""} /> -->
+    <!-- <SkillCard name={logoItem[5].attributes.title} logob={logoItem[5].attributes.black_image.data.attributes.url} logow={logoItem[5].attributes.white_image.data.attributes.url} /> -->
+    <!-- <SkillCard name={logoItem[2].attributes.title} logob={logoItem[2].attributes.black_image.data.attributes.formats.thumbnail.url} logow={logoItem[2].attributes.white_image.data.attributes.formats.thumbnail.url} /> -->
   </div>
 </div>

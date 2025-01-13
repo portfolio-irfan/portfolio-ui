@@ -3,44 +3,33 @@ import Header from "../../layouts/Header.astro";
 import Layout from "../../layouts/Layout.astro";
 import Footer from "../../layouts/Footer.astro";
 
-export async function getStaticPaths() {
-  let articles = null;
+// Dynamic data fetching
+let article : any = null;
+const { slug } = Astro.params;
 
-  // Fetch articles from the Firebase database
-  try {
-    const response = await fetch(
-      "https://portfolio-1714f-default-rtdb.asia-southeast1.firebasedatabase.app/articles.json"
-    );
+try {
+  const response = await fetch(
+    `https://portfolio-1714f-default-rtdb.asia-southeast1.firebasedatabase.app/articles.json`
+  );
 
-    // Check if the response is OK
-    if (!response.ok) {
-      throw new Error("Network response was not ok");
-    }
-
-    articles = await response.json();
-    //   console.log('slug', slug, 'article', articles)
-  } catch (error) {
-    console.error("Failed to fetch articles:", error);
-    articles = []; // Optional: You might want to set an error state or display a message
+  if (!response.ok) {
+    throw new Error("Failed to fetch article data.");
   }
-  return articles.map(({ slug, title, desc }) => {
-    return {
-      params: { slug },
-      props: { title, desc },
-    };
-  });
+
+  const articles = await response.json();
+  article = articles.find((item) => item.slug === slug);
+} catch (error) {
+  console.error("Error fetching article:", error);
 }
 
-const { title, desc } = Astro.props;
+const { title, desc } = article;
 ---
 
-<Layout title={title}
-  >
-  <Header/>
-  <div class=" m-2 sm:m-20 border-4 border-black p-3">
-    <span class=" text-2xl pb-5">{title}</span>
+<Layout title={title}>
+  <!-- <Header /> -->
+  <div class="m-2 sm:m-20 border-4 border-black p-3">
+    <h1 class="text-2xl pb-5">{title}</h1>
     <article set:html={desc} />
   </div>
-  <Footer/>
-  </Layout
->
+  <!-- <Footer /> -->
+</Layout>
