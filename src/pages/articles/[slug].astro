@@ -9,7 +9,7 @@ const { slug } = Astro.params;
 
 try {
   const response = await fetch(
-  `http://localhost:1337/api/blogs?filters[slug][$eq]=${slug}&populate=*`
+  `https://admin.zensengi.com/api/blogs?filters[slug][$eq]=${slug}&populate=*`
   );
 
   if (!response.ok) {
