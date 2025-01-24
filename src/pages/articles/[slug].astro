@@ -2,7 +2,6 @@
 import Header from "../../layouts/Header.astro";
 import Layout from "../../layouts/Layout.astro";
 import Footer from "../../layouts/Footer.astro";
-
 // Dynamic data fetching
 let article : any = null;
 const { slug } = Astro.params;
@@ -29,6 +28,22 @@ const { title, content } = article.attributes;
 
 <Layout title={title}>
   <!-- <Header /> -->
+  <div
+  class="w-full h-12 bg-[#ebebeb] flex items-center justify-between px-5 gap-9 sticky top-0 z-50 border-b-2 border-black py-1 md:pt-0"
+>
+  <a
+    href="/"
+    class="flex flex-row justify-center items-center gap-1 border-2 transition-all duration-300 bg-black hover:bg-white text-white hover:text-black border-black p-1 rounded-sm"
+    id="card"
+  >
+    <img src="/enso-b.png" class="" id="card-img-off" width="28px" alt="" />
+    <img src="/enso-w.png" class="" width="28px" id="card-img-on" alt="" />
+    <span class="">ZEN Software ENGIneer</span></a
+  >
+  <div>
+    <span>< / ></span>
+  </div>
+</div>
   <div class="m-2 sm:m-20 border-4 border-black p-3">
     <h1 class="text-2xl pb-5">{title}</h1>
     <article set:html={content} />
