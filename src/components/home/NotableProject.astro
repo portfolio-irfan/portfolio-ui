@@ -23,8 +23,50 @@ try {
     ><span class="font-light">Notable</span>
     <span class="font-bold">Projects</span></span
   >
-  <div class="xl:mx-48 md:mx-12 mx-2 sm:mt-14 mt-5 flex justify-center flex-col sm:gap-14 gap-7">
+  <div class="xl:mx-48 md:mx-12 mx-2 sm:mt-14 mt-5 flex justify-center flex-col sm:gap-14 gap-7 zoom-in-on-scroll">
     <NotableCard href={notableItem[0].attributes.url} name={notableItem[0].attributes.title} img={notableItem[0].attributes.project_image.data.attributes.url} desc={notableItem[0].attributes.desc}/>
     <NotableCard href={notableItem[1].attributes.url} mode="reverse" name={notableItem[1].attributes.title} img={notableItem[1].attributes.project_image.data.attributes.url} desc={notableItem[1].attributes.desc}/>
   </div>
 </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    document.querySelectorAll(".zoom-in-on-scroll").forEach((el) => {
+      observer.observe(el);
+    });
+  });
+</script>
+
+<style>
+@keyframes zoomIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.zoom-in-on-scroll {
+  opacity: 0;
+  transform: scale(0.8);
+  transition: transform 1s ease-out, opacity 1s ease-out;
+}
+
+.zoom-in-on-scroll.show {
+  animation: zoomIn 1s ease-out forwards;
+}
+</style>

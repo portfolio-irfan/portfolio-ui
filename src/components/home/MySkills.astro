@@ -9,36 +9,68 @@ try {
     throw new Error("Network response was not ok");
   }
   let logos = await response.json();
-  logoItem = logos.data
-  // console.log("HERE ",logoItem)
+  logoItem = logos.data;
 } catch (error) {
   console.error("Failed to fetch articles:", error);
 }
 ---
 
 <div class="h-[calc(100vh-48px)] flex flex-col">
-  <span class="text-center text-4xl mt-6 sm:mt-20"
-    ><span>My</span> <span class="font-bold">Skills</span></span
-  >
-  <div
-    class="grid grid-cols-4 sm:grid-cols-5 grid-flow-row sm:gap-12 gap-2 mt-5 sm:mt-10 sm:mx-36 mx-3"
-  >
-    <!-- <SkillCard name="Vue" logob={'vue-b.svg'} logow={'vue-w.svg'}/> -->
-    {
-      logoItem?.map((item) => (
-        <SkillCard name={item?.attributes?.title} logob={item?.attributes.black_image.data.attributes.url} logow={item?.attributes.white_image.data.attributes.url} />
-      ))
-    }
-    <!-- <SkillCard name={logoItem[0].attributes.title} logob={logoItem[0].attributes.black_image.data.attributes.formats.thumbnail.url} logow={logoItem[0].attributes.white_image.data.attributes.formats.thumbnail.url} /> -->
-    <!-- <SkillCard name={logoItem[1].attributes.title} logob={logoItem[1].attributes.black_image.data.attributes.url} logow={logoItem[1].attributes.white_image.data.attributes.url} />
-    <SkillCard name={logoItem[2].attributes.title} logob={logoItem[2].attributes.black_image.data.attributes.url} logow={logoItem[2].attributes.white_image.data.attributes.url} />
-    <SkillCard name={logoItem[3].attributes.title} logob={logoItem[3].attributes.black_image.data.attributes.url} logow={logoItem[3].attributes.white_image.data.attributes.url} />
-    <SkillCard name={logoItem[4] ? logoItem[4].attributes.title : ""} logob={logoItem[4] ? logoItem[4].attributes.black_image.data.attributes.url : ""} logow={logoItem[4] ? logoItem[4].attributes.white_image.data.attributes.url : ""} /> -->
-    <!-- <SkillCard name={logoItem[4] ? logoItem[4].attributes.title : ""} logob={logoItem[4] ? logoItem[4].attributes.black_image.data.attributes.url : ""} logow={logoItem[4] ? logoItem[4].attributes.white_image.data.attributes.url : ""} />
-    <SkillCard name={logoItem[4] ? logoItem[4].attributes.title : ""} logob={logoItem[4] ? logoItem[4].attributes.black_image.data.attributes.url : ""} logow={logoItem[4] ? logoItem[4].attributes.white_image.data.attributes.url : ""} />
-    <SkillCard name={logoItem[4] ? logoItem[4].attributes.title : ""} logob={logoItem[4] ? logoItem[4].attributes.black_image.data.attributes.url : ""} logow={logoItem[4] ? logoItem[4].attributes.white_image.data.attributes.url : ""} />
-    <SkillCard name={logoItem[4] ? logoItem[4].attributes.title : ""} logob={logoItem[4] ? logoItem[4].attributes.black_image.data.attributes.url : ""} logow={logoItem[4] ? logoItem[4].attributes.white_image.data.attributes.url : ""} /> -->
-    <!-- <SkillCard name={logoItem[5].attributes.title} logob={logoItem[5].attributes.black_image.data.attributes.url} logow={logoItem[5].attributes.white_image.data.attributes.url} /> -->
-    <!-- <SkillCard name={logoItem[2].attributes.title} logob={logoItem[2].attributes.black_image.data.attributes.formats.thumbnail.url} logow={logoItem[2].attributes.white_image.data.attributes.formats.thumbnail.url} /> -->
+  <span class="text-center text-4xl mt-6 sm:mt-20">
+    <span>My</span> <span class="font-bold">Skills</span>
+  </span>
+
+  <div class="grid grid-cols-4 sm:grid-cols-5 grid-flow-row sm:gap-12 gap-2 mt-5 sm:mt-10 sm:mx-36 mx-3">
+    {logoItem?.map((item) => (
+      <div class="slide-bottom-to-top flex items-stretch">
+        <SkillCard
+          name={item?.attributes?.title}
+          logob={item?.attributes?.black_image.data.attributes.url}
+          logow={item?.attributes?.white_image.data.attributes.url}
+        />
+      </div>
+    ))}
   </div>
 </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    document.querySelectorAll(".slide-bottom-to-top").forEach((el) => {
+      observer.observe(el);
+    });
+  });
+</script>
+
+<style>
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.slide-bottom-to-top {
+  opacity: 0;
+  transform: translateY(100%);
+  transition: transform 1s ease-out, opacity 1s ease-out;
+}
+
+.slide-bottom-to-top.show {
+  animation: slideUp 1s ease-out forwards;
+}
+</style>

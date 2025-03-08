@@ -41,12 +41,18 @@ const { title, content } = article.attributes;
     <span class="">ZEN Software ENGIneer</span></a
   >
   <div>
-    <span>< / ></span>
   </div>
 </div>
   <div class="m-2 sm:m-20 border-4 border-black p-3">
     <h1 class="text-2xl pb-5">{title}</h1>
-    <article set:html={content} />
+    <article set:html={content} class="[&>ul]:list-disc [&>ol]:list-decimal [&>ul]:pl-4 [&>ol]:pl-4"/>
   </div>
   <!-- <Footer /> -->
 </Layout>
+
+<style>
+article ul, article ol {
+  list-style: auto !important;
+  padding-left: 10px !important;
+}
+</style>

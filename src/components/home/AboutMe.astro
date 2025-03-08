@@ -11,7 +11,6 @@ try {
   }
   let item = await response.json();
   about = item.data.attributes.desc
-  // console.log("HERE ",about)
 } catch (error) {
   console.error("Failed to fetch articles:", error);
 }
@@ -48,7 +47,46 @@ try {
   </div>
 </div>
 
+<style>
+@keyframes slideRightToLeft {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.slide-right-to-left {
+  opacity: 0;
+  transform: translateX(100%);
+  transition: transform 1s ease-out, opacity 1s ease-out;
+}
+
+.slide-right-to-left.show {
+  animation: slideRightToLeft 1s ease-out forwards;
+}
+</style>
+
 <script>
+    document.addEventListener("DOMContentLoaded", () => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    document.querySelectorAll(".slide-right-to-left").forEach((el) => {
+      observer.observe(el);
+    });
+  });
   // Slide data
   const slideData = [
     { id: 0, data: "coffee-thing-a.png" },

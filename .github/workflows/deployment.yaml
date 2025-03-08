@@ -1,0 +1,26 @@
+name: CI / CD branch development
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: deployment image
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          password: ${{ secrets.PASSWORD }}
+          port: 22
+          script: |
+            cd ~/portfolio-ui
+            docker rm -f portfolio-ui
+            docker rmi portfolio-ui:latest
+            git pull origin develop
+            docker build -t portfolio-ui:latest . 
+            docker run -dp --name portfolio-ui 4321:4321 --restart always portfolio-ui:latest

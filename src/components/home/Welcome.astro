@@ -23,7 +23,7 @@ try {
   <div class="sm:w-1/2 flex flex-col gap-3 sm:mt-0 mt-10">
     <div class="flex flex-row sm:flex-col justify-center h-full mx-3">
       <img class="absolute sm:ml-10" src="enso-w.png" width="300px" alt="" />
-      <div class="z-10 flex flex-col justify-center">
+      <div class="z-10 flex flex-col justify-center slide-animation">
         <span class="sm:text-3xl text-xl">
           <span>Hello I'm</span>
           <span class="font-bold">Irfan Arif Widiatmoko.</span>
@@ -63,9 +63,9 @@ try {
   <div
     class="h-full sm:w-1/2 border-b-8 border-slate-950 relative flex justify-center items-center pl-20"
   >
-    <div class="my-profile text-center bottom-0 absolute bg-opacity-50 w-4/6">
+    <div class="my-profile text-center bottom-0 absolute bg-opacity-50 w-4/6 slide-right-to-left">
       <!-- <div class="bg-black h-[700px] w-[480px]"></div> -->
-      <img class="" src={hero?.data?.attributes?.hero_img.data[0].attributes.formats.large.url} width="660px" alt="" />
+      <img class="" src={hero?.data?.attributes?.hero_img.data[0].attributes.formats.medium.url} width="660px" alt="" />
     </div>
   </div>
 </div>
@@ -83,4 +83,33 @@ try {
       #ebebeb 50%
     );
   }
+  @keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.slide-animation {
+  animation: slideIn 1s ease-out forwards;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.slide-right-to-left {
+  animation: slideInRight 1s ease-out forwards;
+}
 </style>
