@@ -21,6 +21,6 @@ jobs:
             cd ~/portfolio-ui
             docker rm -f portfolio-ui
             docker rmi portfolio-ui:latest
-            git pull origin develop
+            git pull origin main
             docker build -t portfolio-ui:latest . 
-            docker run -dp --name portfolio-ui 4321:4321 --restart always portfolio-ui:latest
+            docker run -dp 4321:4321 --name portfolio-ui  --restart always portfolio-ui:latest
