@@ -15,12 +15,23 @@ try {
 }
 ---
 
-<div class="h-[calc(100vh-48px)] flex flex-col">
+<div class="min-h-[calc(100vh-48px)] pb-10 flex flex-col">
   <span class="text-center text-4xl mt-6 sm:mt-20">
     <span>My</span> <span class="font-bold">Skills</span>
   </span>
 
-  <div class="grid grid-cols-4 sm:grid-cols-5 grid-flow-row sm:gap-12 gap-2 mt-5 sm:mt-10 sm:mx-36 mx-3">
+  <div
+    class="
+      grid
+      grid-cols-2           <!-- mobile: 2 columns -->
+      sm:grid-cols-3        <!-- small devices (≥640px): 3 columns -->
+      md:grid-cols-4        <!-- tablets (≥768px): 4 columns -->
+      lg:grid-cols-5        <!-- desktops (≥1024px): 5 columns -->
+      gap-4 sm:gap-8 lg:gap-12
+      mt-5 sm:mt-10
+      mx-3 sm:mx-10 lg:mx-36
+    "
+  >
     {logoItem?.map((item) => (
       <div class="slide-bottom-to-top flex items-stretch">
         <SkillCard
@@ -32,6 +43,7 @@ try {
     ))}
   </div>
 </div>
+
 
 <script>
   document.addEventListener("DOMContentLoaded", () => {
