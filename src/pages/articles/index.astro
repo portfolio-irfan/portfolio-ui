@@ -15,6 +15,11 @@ try {
   }
   let item = await response.json();
   articles = item.data
+    .sort((a: any, b: any) => {
+      const dateA = new Date(a.attributes.updatedAt).getTime();
+      const dateB = new Date(b.attributes.updatedAt).getTime();
+      return dateB - dateA; // latest first
+    });
   // console.log("HERE ",featureItem)
 } catch (error) {
   console.error("Failed to fetch articles:", error);
@@ -33,7 +38,7 @@ try {
     <div
       class="grid grid-cols-2 md:grid-cols-4 sm:gap-5 gap-2 mt-5 sm:mt-10 sm:mx-20 mx-3"
     >
-    {articles.map((article) => (
+    {articles.map((article :any) => (
       <ArticleCard
         key={article.attributes.slug} // Add a key prop for better performance
         date={new Date(article.attributes.updatedAt).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}
