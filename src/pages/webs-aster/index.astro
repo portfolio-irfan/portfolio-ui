@@ -1,0 +1,57 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../layouts/Header.astro";
+import Footer from "../../layouts/Footer.astro";
+import WebsAsterGallery from "../../components/webs-aster/WebsAsterGallery";
+---
+
+<Layout title="Webs Aster - HTML Web Templates | ZEN Software Engineer">
+  <Header />
+
+  <main class="min-h-screen bg-[#ebebeb] pb-16">
+    <!-- Hero Banner Section -->
+    <section class="pt-10 pb-8 px-4 sm:px-6 lg:px-8 border-b-2 border-black bg-white">
+      <div class="max-w-4xl mx-auto text-center flex flex-col items-center gap-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-black text-white text-xs font-mono font-semibold rounded-sm tracking-wider uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Showcase & Interactive Demos</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 font-sans">
+          Webs Aster
+        </h1>
+
+        <p class="text-base sm:text-lg text-neutral-700 max-w-2xl leading-relaxed">
+          A curated library of <span class="font-bold text-black">670+ HTML web templates and UI themes</span>.
+          Browse live interactive demos, filter by industry, or search by keyword.
+        </p>
+
+        <div class="flex flex-wrap justify-center items-center gap-3 pt-2 text-xs sm:text-sm font-mono text-neutral-800">
+          <span class="flex items-center gap-1.5 px-3 py-1 bg-neutral-100 border border-black rounded-sm font-medium">
+            <svg class="w-4 h-4 text-neutral-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            674 Live Demos
+          </span>
+          <span class="flex items-center gap-1.5 px-3 py-1 bg-neutral-100 border border-black rounded-sm font-medium">
+            <svg class="w-4 h-4 text-neutral-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Instant Search & Filter
+          </span>
+          <span class="flex items-center gap-1.5 px-3 py-1 bg-neutral-100 border border-black rounded-sm font-medium">
+            <svg class="w-4 h-4 text-neutral-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            100% Responsive
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Gallery -->
+    <WebsAsterGallery client:load />
+  </main>
+
+  <Footer />
+</Layout>
