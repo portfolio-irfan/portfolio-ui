@@ -1,57 +1,231 @@
 ---
-import Header from "../../layouts/Header.astro";
-import PortfolioCard from "../../components/portfolio/PortfolioCard.astro";
 import Layout from "../../layouts/Layout.astro";
-import ArticleCard from "../../components/ArticleCard.astro";
+import Header from "../../layouts/Header.astro";
 import Footer from "../../layouts/Footer.astro";
+import ArticleCard from "../../components/ArticleCard.astro";
 
-let articles : any;
+// Extract page query parameter from URL
+const pageParam = Astro.url.searchParams.get("page");
+let currentPage = parseInt(pageParam || "1", 10);
+if (isNaN(currentPage) || currentPage < 1) {
+  currentPage = 1;
+}
 
-// Fetch articles from the Firebase database
+const pageSize = 10;
+let articles: any[] = [];
+let pagination = {
+  page: 1,
+  pageSize: 10,
+  pageCount: 1,
+  total: 0,
+};
+let fetchError = false;
+
+// Fetch articles from Strapi API with pagination & sorting
 try {
-  const response = await fetch("https://admin.zensengi.com/api/blogs?populate=*");
+  const apiUrl = `https://admin.zensengi.com/api/blogs?sort=updatedAt:desc&pagination[page]=${currentPage}&pagination[pageSize]=${pageSize}&populate=*`;
+  const response = await fetch(apiUrl);
   if (!response.ok) {
-    throw new Error("Network response was not ok");
+    throw new Error(`Strapi response error: ${response.status}`);
   }
-  let item = await response.json();
-  articles = item.data
-    .sort((a: any, b: any) => {
-      const dateA = new Date(a.attributes.updatedAt).getTime();
-      const dateB = new Date(b.attributes.updatedAt).getTime();
-      return dateB - dateA; // latest first
-    });
-  // console.log("HERE ",featureItem)
+  const item = await response.json();
+  articles = item.data || [];
+  if (item.meta?.pagination) {
+    pagination = item.meta.pagination;
+  }
 } catch (error) {
   console.error("Failed to fetch articles:", error);
+  fetchError = true;
 }
+
+const totalItems = pagination.total || articles.length;
+const totalPages = pagination.pageCount || Math.ceil(totalItems / pageSize) || 1;
+const startItem = totalItems > 0 ? (currentPage - 1) * pageSize + 1 : 0;
+const endItem = Math.min(startItem + articles.length - 1, totalItems);
 ---
 
-<Layout title="Article">
+<Layout title={`Articles (Page ${currentPage}) | ZEN Software Engineer`}>
   <Header />
-  <div class="my-10">
-    <div class="flex justify-center items-center flex-col gap-3">
-      <span class="text-4xl text-center">Article</span>
-      <span class="sm:mx-20 text-center"
-        >In this article section you can find usefull tips, news, and technology about programming.
-      </span>
+
+  <main class="min-h-screen bg-[#ebebeb] pb-16">
+    <!-- Hero Banner Section -->
+    <section class="pt-10 pb-8 px-4 sm:px-6 lg:px-8 border-b-2 border-black bg-white">
+      <div class="max-w-4xl mx-auto text-center flex flex-col items-center gap-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-black text-white text-xs font-mono font-semibold rounded-sm tracking-wider uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Tech Blog & Engineering Insights</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 font-sans">
+          Articles
+        </h1>
+
+        <p class="text-base sm:text-lg text-neutral-700 max-w-2xl leading-relaxed">
+          Deep-dives into software engineering, web development, architecture patterns, modern frameworks, and programming tips.
+        </p>
+
+        <!-- Quick Meta Stats -->
+        <div class="flex flex-wrap justify-center items-center gap-3 pt-2 text-xs sm:text-sm font-mono text-neutral-800">
+          <span class="flex items-center gap-1.5 px-3 py-1 bg-neutral-100 border border-black rounded-sm font-medium">
+            <svg class="w-4 h-4 text-neutral-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+            </svg>
+            {totalItems} Published Articles
+          </span>
+          <span class="flex items-center gap-1.5 px-3 py-1 bg-neutral-100 border border-black rounded-sm font-medium">
+            <svg class="w-4 h-4 text-neutral-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            10 Per Page
+          </span>
+          <span class="flex items-center gap-1.5 px-3 py-1 bg-neutral-100 border border-black rounded-sm font-medium">
+            <svg class="w-4 h-4 text-neutral-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Page {currentPage} of {totalPages}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Articles Container -->
+    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Status & Info Row -->
+      <div class="flex items-center justify-between mb-6 px-1">
+        <p class="text-xs sm:text-sm text-neutral-600 font-mono">
+          {totalItems > 0 ? (
+            <>
+              Showing <span class="font-bold text-black">{startItem}</span>–
+              <span class="font-bold text-black">{endItem}</span> of{" "}
+              <span class="font-bold text-black">{totalItems}</span> articles
+            </>
+          ) : (
+            "No articles available at the moment."
+          )}
+        </p>
+
+        {totalPages > 1 && (
+          <span class="text-xs font-mono bg-neutral-200 text-neutral-800 px-2.5 py-1 rounded-sm border border-neutral-300">
+            Page {currentPage} of {totalPages}
+          </span>
+        )}
+      </div>
+
+      <!-- Articles Grid -->
+      {articles.length > 0 ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+          {articles.map((article: any) => {
+            const thumbUrl =
+              article.attributes.thumbnail?.data?.attributes?.formats?.medium?.url ||
+              article.attributes.thumbnail?.data?.attributes?.formats?.small?.url ||
+              article.attributes.thumbnail?.data?.attributes?.url;
+
+            const formattedDate = new Date(
+              article.attributes.updatedAt || article.attributes.publishedAt || article.attributes.createdAt
+            ).toLocaleDateString("en-US", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            });
+
+            return (
+              <ArticleCard
+                key={article.id || article.attributes.slug}
+                date={formattedDate}
+                img={thumbUrl}
+                title={article.attributes.title}
+                slug={article.attributes.slug}
+              />
+            );
+          })}
+        </div>
+      ) : (
+        <!-- Empty / Error State -->
+        <div class="text-center py-16 px-4 bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-sm max-w-md mx-auto">
+          <div class="w-16 h-16 mx-auto mb-4 bg-neutral-100 border-2 border-black rounded-full flex items-center justify-center text-neutral-600">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h4 class="text-lg font-bold text-slate-900 mb-1">
+            {fetchError ? "Unable to load articles" : "No articles found"}
+          </h4>
+          <p class="text-sm text-neutral-600 mb-6">
+            {fetchError
+              ? "There was an issue fetching content from the server. Please try again shortly."
+              : "This page does not contain any articles yet."}
+          </p>
+          <a
+            href="/articles"
+            class="inline-block px-4 py-2 bg-black text-white text-xs sm:text-sm font-semibold rounded-sm border border-black hover:bg-neutral-800 transition-colors shadow-sm"
+          >
+            Back to First Page
+          </a>
+        </div>
+      )}
+
+      <!-- Pagination Navigation -->
+      {totalPages > 1 && (
+        <nav aria-label="Articles Pagination" class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white border-2 border-black p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-sm">
+          <!-- Previous Button -->
+          {currentPage > 1 ? (
+            <a
+              href={`/articles?page=${currentPage - 1}`}
+              class="px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-black rounded-sm transition-all flex items-center gap-1.5 bg-white hover:bg-black hover:text-white"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Previous</span>
+            </a>
+          ) : (
+            <span class="px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-neutral-300 rounded-sm flex items-center gap-1.5 opacity-40 cursor-not-allowed bg-neutral-100 text-neutral-500">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Previous</span>
+            </span>
+          )}
+
+          <!-- Page Number Buttons -->
+          <div class="flex items-center gap-1.5 overflow-x-auto max-w-full px-2 py-1">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+              <a
+                href={`/articles?page=${pageNum}`}
+                class={`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-xs sm:text-sm font-mono font-semibold border-2 border-black rounded-sm transition-all ${
+                  currentPage === pageNum
+                    ? "bg-black text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                    : "bg-white text-black hover:bg-neutral-100"
+                }`}
+              >
+                {pageNum}
+              </a>
+            ))}
+          </div>
+
+          <!-- Next Button -->
+          {currentPage < totalPages ? (
+            <a
+              href={`/articles?page=${currentPage + 1}`}
+              class="px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-black rounded-sm transition-all flex items-center gap-1.5 bg-white hover:bg-black hover:text-white"
+            >
+              <span>Next</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </a>
+          ) : (
+            <span class="px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-neutral-300 rounded-sm flex items-center gap-1.5 opacity-40 cursor-not-allowed bg-neutral-100 text-neutral-500">
+              <span>Next</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </span>
+          )}
+        </nav>
+      )}
     </div>
-    <div
-      class="grid grid-cols-2 md:grid-cols-4 sm:gap-5 gap-2 mt-5 sm:mt-10 sm:mx-20 mx-3"
-    >
-    {articles.map((article :any) => (
-      <ArticleCard
-        key={article.attributes.slug} // Add a key prop for better performance
-        date={new Date(article.attributes.updatedAt).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}
-        img={article.attributes.thumbnail.data.attributes.formats.small.url}
-        title={article.attributes.title}
-        slug={article.attributes.slug}
-      />
-    ))}
-      <!-- <ArticleCard />
-      <ArticleCard />
-      <ArticleCard />
-      <ArticleCard /> -->
-    </div>
-  </div>
-  <Footer/>
+  </main>
+
+  <Footer />
 </Layout>
