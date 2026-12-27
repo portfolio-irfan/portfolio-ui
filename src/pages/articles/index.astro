@@ -3,48 +3,23 @@ import Layout from "../../layouts/Layout.astro";
 import Header from "../../layouts/Header.astro";
 import Footer from "../../layouts/Footer.astro";
 import ArticleCard from "../../components/ArticleCard.astro";
-
-// Extract page query parameter from URL
-const pageParam = Astro.url.searchParams.get("page");
-let currentPage = parseInt(pageParam || "1", 10);
-if (isNaN(currentPage) || currentPage < 1) {
-  currentPage = 1;
-}
+import { articlesData } from "../../data/siteData";
 
 const pageSize = 10;
-let articles: any[] = [];
-let pagination = {
-  page: 1,
-  pageSize: 10,
-  pageCount: 1,
-  total: 0,
-};
-let fetchError = false;
+const articles = [...articlesData].sort((a, b) => {
+  const dateA = new Date(a.updatedAt || a.publishedAt || a.createdAt).getTime();
+  const dateB = new Date(b.updatedAt || b.publishedAt || b.createdAt).getTime();
+  return dateB - dateA;
+});
 
-// Fetch articles from Strapi API with pagination & sorting
-try {
-  const apiUrl = `https://admin.zensengi.com/api/blogs?sort=updatedAt:desc&pagination[page]=${currentPage}&pagination[pageSize]=${pageSize}&populate=*`;
-  const response = await fetch(apiUrl);
-  if (!response.ok) {
-    throw new Error(`Strapi response error: ${response.status}`);
-  }
-  const item = await response.json();
-  articles = item.data || [];
-  if (item.meta?.pagination) {
-    pagination = item.meta.pagination;
-  }
-} catch (error) {
-  console.error("Failed to fetch articles:", error);
-  fetchError = true;
-}
-
-const totalItems = pagination.total || articles.length;
-const totalPages = pagination.pageCount || Math.ceil(totalItems / pageSize) || 1;
-const startItem = totalItems > 0 ? (currentPage - 1) * pageSize + 1 : 0;
-const endItem = Math.min(startItem + articles.length - 1, totalItems);
+const totalItems = articles.length;
+const totalPages = Math.ceil(totalItems / pageSize) || 1;
+const currentPage = 1;
+const startItem = totalItems > 0 ? 1 : 0;
+const endItem = Math.min(pageSize, totalItems);
 ---
 
-<Layout title={`Articles (Page ${currentPage}) | ZEN Software Engineer`}>
+<Layout title="Articles | ZEN Software Engineer">
   <Header />
 
   <main class="min-h-screen bg-[#ebebeb] pb-16">
@@ -76,13 +51,13 @@ const endItem = Math.min(startItem + articles.length - 1, totalItems);
             <svg class="w-4 h-4 text-neutral-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
             </svg>
-            10 Per Page
+            {pageSize} Per Page
           </span>
           <span class="flex items-center gap-1.5 px-3 py-1 bg-neutral-100 border border-black rounded-sm font-medium">
             <svg class="w-4 h-4 text-neutral-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            Page {currentPage} of {totalPages}
+            <span id="hero-page-status">Page {currentPage} of {totalPages}</span>
           </span>
         </div>
       </div>
@@ -92,11 +67,11 @@ const endItem = Math.min(startItem + articles.length - 1, totalItems);
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <!-- Status & Info Row -->
       <div class="flex items-center justify-between mb-6 px-1">
-        <p class="text-xs sm:text-sm text-neutral-600 font-mono">
+        <p id="showing-status" class="text-xs sm:text-sm text-neutral-600 font-mono">
           {totalItems > 0 ? (
             <>
-              Showing <span class="font-bold text-black">{startItem}</span>–
-              <span class="font-bold text-black">{endItem}</span> of{" "}
+              Showing <span id="range-start" class="font-bold text-black">{startItem}</span>–
+              <span id="range-end" class="font-bold text-black">{endItem}</span> of{" "}
               <span class="font-bold text-black">{totalItems}</span> articles
             </>
           ) : (
@@ -105,7 +80,7 @@ const endItem = Math.min(startItem + articles.length - 1, totalItems);
         </p>
 
         {totalPages > 1 && (
-          <span class="text-xs font-mono bg-neutral-200 text-neutral-800 px-2.5 py-1 rounded-sm border border-neutral-300">
+          <span id="list-page-status" class="text-xs font-mono bg-neutral-200 text-neutral-800 px-2.5 py-1 rounded-sm border border-neutral-300">
             Page {currentPage} of {totalPages}
           </span>
         )}
@@ -113,47 +88,42 @@ const endItem = Math.min(startItem + articles.length - 1, totalItems);
 
       <!-- Articles Grid -->
       {articles.length > 0 ? (
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-          {articles.map((article: any) => {
-            const thumbUrl =
-              article.attributes.thumbnail?.data?.attributes?.formats?.medium?.url ||
-              article.attributes.thumbnail?.data?.attributes?.formats?.small?.url ||
-              article.attributes.thumbnail?.data?.attributes?.url;
-
+        <div
+          id="articles-grid"
+          data-page-size={pageSize}
+          data-total-items={totalItems}
+          data-total-pages={totalPages}
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6"
+        >
+          {articles.map((article, index) => {
+            const thumbUrl = article.thumbnailMedium || article.thumbnailSmall;
             const formattedDate = new Date(
-              article.attributes.updatedAt || article.attributes.publishedAt || article.attributes.createdAt
+              article.updatedAt || article.publishedAt || article.createdAt
             ).toLocaleDateString("en-US", {
               day: "numeric",
               month: "long",
               year: "numeric",
             });
+            const pageNum = Math.floor(index / pageSize) + 1;
 
             return (
-              <ArticleCard
-                key={article.id || article.attributes.slug}
-                date={formattedDate}
-                img={thumbUrl}
-                title={article.attributes.title}
-                slug={article.attributes.slug}
-              />
+              <div class={pageNum === 1 ? "article-item" : "article-item hidden"} data-page={pageNum}>
+                <ArticleCard
+                  key={String(article.id || article.slug)}
+                  date={formattedDate}
+                  img={thumbUrl}
+                  title={article.title}
+                  slug={article.slug}
+                />
+              </div>
             );
           })}
         </div>
       ) : (
-        <!-- Empty / Error State -->
         <div class="text-center py-16 px-4 bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-sm max-w-md mx-auto">
-          <div class="w-16 h-16 mx-auto mb-4 bg-neutral-100 border-2 border-black rounded-full flex items-center justify-center text-neutral-600">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <h4 class="text-lg font-bold text-slate-900 mb-1">
-            {fetchError ? "Unable to load articles" : "No articles found"}
-          </h4>
+          <h4 class="text-lg font-bold text-slate-900 mb-1">No articles found</h4>
           <p class="text-sm text-neutral-600 mb-6">
-            {fetchError
-              ? "There was an issue fetching content from the server. Please try again shortly."
-              : "This page does not contain any articles yet."}
+            This page does not contain any articles yet.
           </p>
           <a
             href="/articles"
@@ -168,31 +138,25 @@ const endItem = Math.min(startItem + articles.length - 1, totalItems);
       {totalPages > 1 && (
         <nav aria-label="Articles Pagination" class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white border-2 border-black p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-sm">
           <!-- Previous Button -->
-          {currentPage > 1 ? (
-            <a
-              href={`/articles?page=${currentPage - 1}`}
-              class="px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-black rounded-sm transition-all flex items-center gap-1.5 bg-white hover:bg-black hover:text-white"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-              </svg>
-              <span>Previous</span>
-            </a>
-          ) : (
-            <span class="px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-neutral-300 rounded-sm flex items-center gap-1.5 opacity-40 cursor-not-allowed bg-neutral-100 text-neutral-500">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-              </svg>
-              <span>Previous</span>
-            </span>
-          )}
+          <a
+            id="prev-page-btn"
+            href="/articles?page=1"
+            aria-disabled="true"
+            class="px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-neutral-300 rounded-sm flex items-center gap-1.5 opacity-40 cursor-not-allowed bg-neutral-100 text-neutral-500 pointer-events-none"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Previous</span>
+          </a>
 
           <!-- Page Number Buttons -->
           <div class="flex items-center gap-1.5 overflow-x-auto max-w-full px-2 py-1">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
               <a
                 href={`/articles?page=${pageNum}`}
-                class={`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-xs sm:text-sm font-mono font-semibold border-2 border-black rounded-sm transition-all ${
+                data-page-link={pageNum}
+                class={`page-num-btn w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-xs sm:text-sm font-mono font-semibold border-2 border-black rounded-sm transition-all ${
                   currentPage === pageNum
                     ? "bg-black text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
                     : "bg-white text-black hover:bg-neutral-100"
@@ -204,24 +168,16 @@ const endItem = Math.min(startItem + articles.length - 1, totalItems);
           </div>
 
           <!-- Next Button -->
-          {currentPage < totalPages ? (
-            <a
-              href={`/articles?page=${currentPage + 1}`}
-              class="px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-black rounded-sm transition-all flex items-center gap-1.5 bg-white hover:bg-black hover:text-white"
-            >
-              <span>Next</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </a>
-          ) : (
-            <span class="px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-neutral-300 rounded-sm flex items-center gap-1.5 opacity-40 cursor-not-allowed bg-neutral-100 text-neutral-500">
-              <span>Next</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </span>
-          )}
+          <a
+            id="next-page-btn"
+            href="/articles?page=2"
+            class="px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-black rounded-sm transition-all flex items-center gap-1.5 bg-white hover:bg-black hover:text-white"
+          >
+            <span>Next</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
         </nav>
       )}
     </div>
@@ -229,3 +185,84 @@ const endItem = Math.min(startItem + articles.length - 1, totalItems);
 
   <Footer />
 </Layout>
+
+<script>
+  const grid = document.getElementById("articles-grid");
+  if (grid) {
+    const pageSize = parseInt(grid.dataset.pageSize || "10", 10);
+    const totalItems = parseInt(grid.dataset.totalItems || "0", 10);
+    const totalPages = parseInt(grid.dataset.totalPages || "1", 10);
+    const items = Array.from(document.querySelectorAll<HTMLElement>(".article-item"));
+    const pageBtns = Array.from(document.querySelectorAll<HTMLAnchorElement>(".page-num-btn"));
+    const prevBtn = document.getElementById("prev-page-btn") as HTMLAnchorElement | null;
+    const nextBtn = document.getElementById("next-page-btn") as HTMLAnchorElement | null;
+    const heroStatus = document.getElementById("hero-page-status");
+    const listStatus = document.getElementById("list-page-status");
+    const rangeStart = document.getElementById("range-start");
+    const rangeEnd = document.getElementById("range-end");
+
+    const enabledClasses =
+      "px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-black rounded-sm transition-all flex items-center gap-1.5 bg-white hover:bg-black hover:text-white";
+    const disabledClasses =
+      "px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-neutral-300 rounded-sm flex items-center gap-1.5 opacity-40 cursor-not-allowed bg-neutral-100 text-neutral-500 pointer-events-none";
+
+    function renderPage(page: number) {
+      const clamped = Math.max(1, Math.min(totalPages, isNaN(page) ? 1 : page));
+      let visibleCount = 0;
+
+      items.forEach((el) => {
+        const elPage = parseInt(el.dataset.page || "1", 10);
+        const show = elPage === clamped;
+        el.classList.toggle("hidden", !show);
+        if (show) visibleCount += 1;
+      });
+
+      const start = totalItems > 0 ? (clamped - 1) * pageSize + 1 : 0;
+      const end = Math.min(start + visibleCount - 1, totalItems);
+      if (rangeStart) rangeStart.textContent = String(start);
+      if (rangeEnd) rangeEnd.textContent = String(end);
+      if (heroStatus) heroStatus.textContent = `Page ${clamped} of ${totalPages}`;
+      if (listStatus) listStatus.textContent = `Page ${clamped} of ${totalPages}`;
+      document.title = `Articles (Page ${clamped}) | ZEN Software Engineer`;
+
+      pageBtns.forEach((btn) => {
+        const num = parseInt(btn.dataset.pageLink || "1", 10);
+        const active = num === clamped;
+        btn.classList.toggle("bg-black", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]", active);
+        btn.classList.toggle("bg-white", !active);
+        btn.classList.toggle("text-black", !active);
+        btn.classList.toggle("hover:bg-neutral-100", !active);
+      });
+
+      if (prevBtn) {
+        if (clamped > 1) {
+          prevBtn.className = enabledClasses;
+          prevBtn.href = `/articles?page=${clamped - 1}`;
+          prevBtn.setAttribute("aria-disabled", "false");
+        } else {
+          prevBtn.className = disabledClasses;
+          prevBtn.href = "/articles?page=1";
+          prevBtn.setAttribute("aria-disabled", "true");
+        }
+      }
+
+      if (nextBtn) {
+        if (clamped < totalPages) {
+          nextBtn.className = enabledClasses;
+          nextBtn.href = `/articles?page=${clamped + 1}`;
+          nextBtn.setAttribute("aria-disabled", "false");
+        } else {
+          nextBtn.className = disabledClasses;
+          nextBtn.href = `/articles?page=${totalPages}`;
+          nextBtn.setAttribute("aria-disabled", "true");
+        }
+      }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialPage = parseInt(params.get("page") || "1", 10);
+    renderPage(initialPage);
+  }
+</script>
