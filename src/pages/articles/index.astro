@@ -12,6 +12,13 @@ const articles = [...articlesData].sort((a, b) => {
   return dateB - dateA;
 });
 
+const genreCounts = articles.reduce<Record<string, number>>((acc, article) => {
+  acc[article.genre] = (acc[article.genre] || 0) + 1;
+  return acc;
+}, {});
+
+const genres = Object.entries(genreCounts).sort(([a], [b]) => a.localeCompare(b));
+
 const totalItems = articles.length;
 const totalPages = Math.ceil(totalItems / pageSize) || 1;
 const currentPage = 1;
@@ -65,6 +72,32 @@ const endItem = Math.min(pageSize, totalItems);
 
     <!-- Articles Container -->
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Genre Filter Bar -->
+      <div class="mb-6 bg-white border-2 border-black p-3 sm:p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-neutral-600 mr-1">
+            Genre:
+          </span>
+          <a
+            href="/articles"
+            data-genre-filter="all"
+            class="genre-filter-btn px-3 py-1.5 text-xs font-mono font-semibold border-2 border-black rounded-sm transition-all bg-black text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+          >
+            All ({totalItems})
+          </a>
+          {genres.map(([genre, count]) => (
+            <a
+              href={`/articles?genre=${encodeURIComponent(genre.toLowerCase())}`}
+              data-genre-filter={genre.toLowerCase()}
+              data-genre-label={genre}
+              class="genre-filter-btn px-3 py-1.5 text-xs font-mono font-semibold border-2 border-black rounded-sm transition-all bg-white text-black hover:bg-neutral-100"
+            >
+              {genre} ({count})
+            </a>
+          ))}
+        </div>
+      </div>
+
       <!-- Status & Info Row -->
       <div class="flex items-center justify-between mb-6 px-1">
         <p id="showing-status" class="text-xs sm:text-sm text-neutral-600 font-mono">
@@ -72,53 +105,80 @@ const endItem = Math.min(pageSize, totalItems);
             <>
               Showing <span id="range-start" class="font-bold text-black">{startItem}</span>–
               <span id="range-end" class="font-bold text-black">{endItem}</span> of{" "}
-              <span class="font-bold text-black">{totalItems}</span> articles
+              <span id="filtered-total" class="font-bold text-black">{totalItems}</span> articles
+              <span id="active-genre-label" class="hidden"></span>
             </>
           ) : (
             "No articles available at the moment."
           )}
         </p>
 
-        {totalPages > 1 && (
-          <span id="list-page-status" class="text-xs font-mono bg-neutral-200 text-neutral-800 px-2.5 py-1 rounded-sm border border-neutral-300">
-            Page {currentPage} of {totalPages}
-          </span>
-        )}
+        <span
+          id="list-page-status"
+          class={`text-xs font-mono bg-neutral-200 text-neutral-800 px-2.5 py-1 rounded-sm border border-neutral-300 ${
+            totalPages > 1 ? "" : "hidden"
+          }`}
+        >
+          Page {currentPage} of {totalPages}
+        </span>
       </div>
 
       <!-- Articles Grid -->
       {articles.length > 0 ? (
-        <div
-          id="articles-grid"
-          data-page-size={pageSize}
-          data-total-items={totalItems}
-          data-total-pages={totalPages}
-          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6"
-        >
-          {articles.map((article, index) => {
-            const thumbUrl = article.thumbnailMedium || article.thumbnailSmall;
-            const formattedDate = new Date(
-              article.updatedAt || article.publishedAt || article.createdAt
-            ).toLocaleDateString("en-US", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            });
-            const pageNum = Math.floor(index / pageSize) + 1;
+        <>
+          <div
+            id="articles-grid"
+            data-page-size={pageSize}
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6"
+          >
+            {articles.map((article, index) => {
+              const thumbUrl = article.thumbnailMedium || article.thumbnailSmall;
+              const formattedDate = new Date(
+                article.updatedAt || article.publishedAt || article.createdAt
+              ).toLocaleDateString("en-US", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              });
+              const pageNum = Math.floor(index / pageSize) + 1;
 
-            return (
-              <div class={pageNum === 1 ? "article-item" : "article-item hidden"} data-page={pageNum}>
-                <ArticleCard
-                  key={String(article.id || article.slug)}
-                  date={formattedDate}
-                  img={thumbUrl}
-                  title={article.title}
-                  slug={article.slug}
-                />
-              </div>
-            );
-          })}
-        </div>
+              return (
+                <div
+                  class={pageNum === 1 ? "article-item" : "article-item hidden"}
+                  data-genre={article.genre.toLowerCase()}
+                  data-genre-label={article.genre}
+                >
+                  <ArticleCard
+                    key={String(article.id || article.slug)}
+                    date={formattedDate}
+                    img={thumbUrl}
+                    title={article.title}
+                    slug={article.slug}
+                    tag={article.genre}
+                  />
+                </div>
+              );
+            })}
+          </div>
+
+          <!-- Empty Filter State -->
+          <div
+            id="empty-filter-state"
+            class="hidden text-center py-16 px-4 bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-sm max-w-md mx-auto"
+          >
+            <h4 class="text-lg font-bold text-slate-900 mb-1">No articles found</h4>
+            <p class="text-sm text-neutral-600 mb-6">
+              No articles match the selected genre filter.
+            </p>
+            <a
+              id="clear-filter-btn"
+              href="/articles"
+              class="inline-block px-4 py-2 bg-black text-white text-xs sm:text-sm font-semibold rounded-sm border border-black hover:bg-neutral-800 transition-colors shadow-sm"
+            >
+              Show All Articles
+            </a>
+          </div>
+        </>
       ) : (
         <div class="text-center py-16 px-4 bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-sm max-w-md mx-auto">
           <h4 class="text-lg font-bold text-slate-900 mb-1">No articles found</h4>
@@ -136,7 +196,11 @@ const endItem = Math.min(pageSize, totalItems);
 
       <!-- Pagination Navigation -->
       {totalPages > 1 && (
-        <nav aria-label="Articles Pagination" class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white border-2 border-black p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-sm">
+        <nav
+          id="articles-pagination"
+          aria-label="Articles Pagination"
+          class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white border-2 border-black p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-sm"
+        >
           <!-- Previous Button -->
           <a
             id="prev-page-btn"
@@ -151,7 +215,7 @@ const endItem = Math.min(pageSize, totalItems);
           </a>
 
           <!-- Page Number Buttons -->
-          <div class="flex items-center gap-1.5 overflow-x-auto max-w-full px-2 py-1">
+          <div id="page-numbers-container" class="flex items-center gap-1.5 overflow-x-auto max-w-full px-2 py-1">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
               <a
                 href={`/articles?page=${pageNum}`}
@@ -190,79 +254,219 @@ const endItem = Math.min(pageSize, totalItems);
   const grid = document.getElementById("articles-grid");
   if (grid) {
     const pageSize = parseInt(grid.dataset.pageSize || "10", 10);
-    const totalItems = parseInt(grid.dataset.totalItems || "0", 10);
-    const totalPages = parseInt(grid.dataset.totalPages || "1", 10);
     const items = Array.from(document.querySelectorAll<HTMLElement>(".article-item"));
-    const pageBtns = Array.from(document.querySelectorAll<HTMLAnchorElement>(".page-num-btn"));
+    const genreBtns = Array.from(document.querySelectorAll<HTMLAnchorElement>(".genre-filter-btn"));
+    const paginationNav = document.getElementById("articles-pagination");
+    const pageNumbersContainer = document.getElementById("page-numbers-container");
     const prevBtn = document.getElementById("prev-page-btn") as HTMLAnchorElement | null;
     const nextBtn = document.getElementById("next-page-btn") as HTMLAnchorElement | null;
     const heroStatus = document.getElementById("hero-page-status");
     const listStatus = document.getElementById("list-page-status");
     const rangeStart = document.getElementById("range-start");
     const rangeEnd = document.getElementById("range-end");
+    const filteredTotalEl = document.getElementById("filtered-total");
+    const activeGenreLabel = document.getElementById("active-genre-label");
+    const emptyState = document.getElementById("empty-filter-state");
+    const clearFilterBtn = document.getElementById("clear-filter-btn") as HTMLAnchorElement | null;
 
     const enabledClasses =
       "px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-black rounded-sm transition-all flex items-center gap-1.5 bg-white hover:bg-black hover:text-white";
     const disabledClasses =
       "px-4 py-2 text-xs sm:text-sm font-semibold border-2 border-neutral-300 rounded-sm flex items-center gap-1.5 opacity-40 cursor-not-allowed bg-neutral-100 text-neutral-500 pointer-events-none";
 
-    function renderPage(page: number) {
-      const clamped = Math.max(1, Math.min(totalPages, isNaN(page) ? 1 : page));
-      let visibleCount = 0;
+    function buildUrl(genre: string, page: number) {
+      const params = new URLSearchParams();
+      if (genre && genre !== "all") {
+        params.set("genre", genre);
+      }
+      if (page > 1) {
+        params.set("page", String(page));
+      }
+      const query = params.toString();
+      return query ? `/articles?${query}` : "/articles";
+    }
 
-      items.forEach((el) => {
-        const elPage = parseInt(el.dataset.page || "1", 10);
-        const show = elPage === clamped;
-        el.classList.toggle("hidden", !show);
-        if (show) visibleCount += 1;
+    function applyFilterAndPagination(rawGenre: string, rawPage: number) {
+      const normalizedGenre = (rawGenre || "all").trim().toLowerCase();
+      const matchedItems = items.filter((el) => {
+        if (normalizedGenre === "all") return true;
+        return el.dataset.genre === normalizedGenre;
       });
 
-      const start = totalItems > 0 ? (clamped - 1) * pageSize + 1 : 0;
-      const end = Math.min(start + visibleCount - 1, totalItems);
+      const filteredTotal = matchedItems.length;
+      const totalPages = Math.max(1, Math.ceil(filteredTotal / pageSize));
+      const clampedPage = Math.max(1, Math.min(totalPages, isNaN(rawPage) ? 1 : rawPage));
+      const sliceStart = (clampedPage - 1) * pageSize;
+      const sliceEnd = sliceStart + pageSize;
+
+      items.forEach((el) => el.classList.add("hidden"));
+      const visibleItems = matchedItems.slice(sliceStart, sliceEnd);
+      visibleItems.forEach((el) => el.classList.remove("hidden"));
+
+      // Toggle empty state
+      if (emptyState) {
+        emptyState.classList.toggle("hidden", filteredTotal > 0);
+      }
+      grid.classList.toggle("hidden", filteredTotal === 0);
+
+      // Update status text
+      const start = filteredTotal > 0 ? sliceStart + 1 : 0;
+      const end = Math.min(sliceStart + visibleItems.length, filteredTotal);
       if (rangeStart) rangeStart.textContent = String(start);
       if (rangeEnd) rangeEnd.textContent = String(end);
-      if (heroStatus) heroStatus.textContent = `Page ${clamped} of ${totalPages}`;
-      if (listStatus) listStatus.textContent = `Page ${clamped} of ${totalPages}`;
-      document.title = `Articles (Page ${clamped}) | ZEN Software Engineer`;
+      if (filteredTotalEl) filteredTotalEl.textContent = String(filteredTotal);
 
-      pageBtns.forEach((btn) => {
-        const num = parseInt(btn.dataset.pageLink || "1", 10);
-        const active = num === clamped;
-        btn.classList.toggle("bg-black", active);
-        btn.classList.toggle("text-white", active);
-        btn.classList.toggle("shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]", active);
-        btn.classList.toggle("bg-white", !active);
-        btn.classList.toggle("text-black", !active);
-        btn.classList.toggle("hover:bg-neutral-100", !active);
+      const displayGenre =
+        normalizedGenre !== "all"
+          ? matchedItems[0]?.dataset.genreLabel || rawGenre.trim()
+          : "";
+
+      if (activeGenreLabel) {
+        if (displayGenre) {
+          activeGenreLabel.textContent = ` in "${displayGenre}"`;
+          activeGenreLabel.classList.remove("hidden");
+        } else {
+          activeGenreLabel.textContent = "";
+          activeGenreLabel.classList.add("hidden");
+        }
+      }
+
+      if (heroStatus) heroStatus.textContent = `Page ${clampedPage} of ${totalPages}`;
+      if (listStatus) {
+        listStatus.textContent = `Page ${clampedPage} of ${totalPages}`;
+        listStatus.classList.toggle("hidden", totalPages <= 1);
+      }
+
+      document.title = displayGenre
+        ? `${displayGenre} Articles (Page ${clampedPage}) | ZEN Software Engineer`
+        : `Articles (Page ${clampedPage}) | ZEN Software Engineer`;
+
+      // Highlight active genre button
+      genreBtns.forEach((btn) => {
+        const btnGenre = btn.dataset.genreFilter || "all";
+        const isActive = btnGenre === normalizedGenre;
+        btn.classList.toggle("bg-black", isActive);
+        btn.classList.toggle("text-white", isActive);
+        btn.classList.toggle("shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]", isActive);
+        btn.classList.toggle("bg-white", !isActive);
+        btn.classList.toggle("text-black", !isActive);
+        btn.classList.toggle("hover:bg-neutral-100", !isActive);
+        if (isActive) {
+          btn.setAttribute("aria-current", "true");
+        } else {
+          btn.removeAttribute("aria-current");
+        }
       });
 
+      // Update pagination nav
+      if (paginationNav) {
+        paginationNav.classList.toggle("hidden", totalPages <= 1);
+      }
+
+      if (pageNumbersContainer) {
+        pageNumbersContainer.innerHTML = "";
+        for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+          const link = document.createElement("a");
+          link.href = buildUrl(normalizedGenre, pageNum);
+          link.dataset.pageLink = String(pageNum);
+          link.textContent = String(pageNum);
+          link.className = `page-num-btn w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-xs sm:text-sm font-mono font-semibold border-2 border-black rounded-sm transition-all ${
+            clampedPage === pageNum
+              ? "bg-black text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+              : "bg-white text-black hover:bg-neutral-100"
+          }`;
+          link.addEventListener("click", (e) => {
+            e.preventDefault();
+            const nextUrl = buildUrl(normalizedGenre, pageNum);
+            window.history.pushState({}, "", nextUrl);
+            applyFilterAndPagination(normalizedGenre, pageNum);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          pageNumbersContainer.appendChild(link);
+        }
+      }
+
       if (prevBtn) {
-        if (clamped > 1) {
+        if (clampedPage > 1) {
           prevBtn.className = enabledClasses;
-          prevBtn.href = `/articles?page=${clamped - 1}`;
+          prevBtn.href = buildUrl(normalizedGenre, clampedPage - 1);
           prevBtn.setAttribute("aria-disabled", "false");
         } else {
           prevBtn.className = disabledClasses;
-          prevBtn.href = "/articles?page=1";
+          prevBtn.href = buildUrl(normalizedGenre, 1);
           prevBtn.setAttribute("aria-disabled", "true");
         }
       }
 
       if (nextBtn) {
-        if (clamped < totalPages) {
+        if (clampedPage < totalPages) {
           nextBtn.className = enabledClasses;
-          nextBtn.href = `/articles?page=${clamped + 1}`;
+          nextBtn.href = buildUrl(normalizedGenre, clampedPage + 1);
           nextBtn.setAttribute("aria-disabled", "false");
         } else {
           nextBtn.className = disabledClasses;
-          nextBtn.href = `/articles?page=${totalPages}`;
+          nextBtn.href = buildUrl(normalizedGenre, totalPages);
           nextBtn.setAttribute("aria-disabled", "true");
         }
       }
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const initialPage = parseInt(params.get("page") || "1", 10);
-    renderPage(initialPage);
+    function readParamsAndRender() {
+      const params = new URLSearchParams(window.location.search);
+      const genreParam = params.get("genre") || "all";
+      const pageParam = parseInt(params.get("page") || "1", 10);
+      applyFilterAndPagination(genreParam, pageParam);
+    }
+
+    genreBtns.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const selectedGenre = btn.dataset.genreFilter || "all";
+        const nextUrl = buildUrl(selectedGenre, 1);
+        window.history.pushState({}, "", nextUrl);
+        applyFilterAndPagination(selectedGenre, 1);
+      });
+    });
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (prevBtn.getAttribute("aria-disabled") === "true") return;
+        const params = new URLSearchParams(window.location.search);
+        const currentGenre = params.get("genre") || "all";
+        const currentPage = parseInt(params.get("page") || "1", 10);
+        const targetPage = Math.max(1, (isNaN(currentPage) ? 1 : currentPage) - 1);
+        const nextUrl = buildUrl(currentGenre, targetPage);
+        window.history.pushState({}, "", nextUrl);
+        applyFilterAndPagination(currentGenre, targetPage);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (nextBtn.getAttribute("aria-disabled") === "true") return;
+        const params = new URLSearchParams(window.location.search);
+        const currentGenre = params.get("genre") || "all";
+        const currentPage = parseInt(params.get("page") || "1", 10);
+        const targetPage = (isNaN(currentPage) ? 1 : currentPage) + 1;
+        const nextUrl = buildUrl(currentGenre, targetPage);
+        window.history.pushState({}, "", nextUrl);
+        applyFilterAndPagination(currentGenre, targetPage);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    if (clearFilterBtn) {
+      clearFilterBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        window.history.pushState({}, "", "/articles");
+        applyFilterAndPagination("all", 1);
+      });
+    }
+
+    window.addEventListener("popstate", readParamsAndRender);
+    readParamsAndRender();
   }
 </script>
